@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Caine's Portfolio</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --text-color: #1d1d1f;
+      --subtle-color: #86868b;
+      --divider-color: #d2d2d7;
+      --bg-color: #ffffff;
+      --card-bg: #f5f5f7;
+      --link-color: #0071e3;
+      --red-dot: #ff3b30;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ===== 左侧工具栏 ===== */
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      height: 100vh;
+      background: white;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 0 16px;
+      gap: 28px;
+      z-index: 100;
+      border-right: 1px solid var(--divider-color);
+      white-space: nowrap;
+    }
+
+    .nav-item {
+      position: relative;
+    }
+
+    .sidebar a {
+      color: var(--text-color);
+      font-size: 16px;
+      font-weight: 500;
+      text-decoration: none;
+      padding: 6px 0;
+      transition: color 0.2s;
+      letter-spacing: -0.01em;
+    }
+
+    .sidebar a:hover,
+    .sidebar a.active {
+      color: var(--link-color);
+    }
+
+    /* ===== 向右滑出菜单 ===== */
+    .dropdown-menu {
+      position: absolute;
+      top: 0;
+      left: 100%;
+      margin-left: 12px;
+      background: var(--card-bg);
+      border: 1px solid var(--divider-color);
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      list-style: none;
+      padding: 8px 0;
+      min-width: 180px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(-10px);
+      transition: 
+        opacity 0.2s ease,
+        visibility 0.2s,
+        transform 0.2s ease;
+      z-index: 101;
+    }
+
+    .nav-item:hover .dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0);
+    }
+
+    .dropdown-menu li {
+      padding: 8px 16px;
+    }
+
+    .dropdown-menu a {
+      color: var(--text-color);
+      font-size: 14px;
+      display: block;
+      border-radius: 6px;
+      transition: background 0.2s;
+    }
+
+    .dropdown-menu a:hover {
+      background: rgba(0, 113, 227, 0.08);
+      color: var(--link-color);
+    }
+
+    /* ===== 主内容区：居中 + 自适应 ===== */
+    .main-content {
+      margin-left: 96px;   /* 与侧边栏总宽度对齐 */
+      max-width: 960px;    /* 推荐阅读宽度 */
+      margin-right: auto;
+      width: calc(100% - 96px);
+    }
+
+    /* ===== 首页 Hero 区域 ===== */
+    .hero {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: white;
+    }
+
+    .typing-text {
+      font-size: clamp(36px, 10vw, 64px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      border-right: 3px solid transparent;
+      animation: typing 3.5s steps(17, end), blink 0.8s step-end infinite alternate;
+      text-align: center; /* 关键：文字内容居中 */
+      width: 100%;        /* 容器占满可用宽度 */
+    }
+
+    @keyframes typing {
+      from { width: 0; }
+      to { width: 100%; }
+    }
+
+    @keyframes blink {
+      50% { border-color: var(--text-color); }
+    }
+
+    /* ===== 时间 & 返回按钮 ===== */
+    .datetime {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      font-size: 14px;
+      color: var(--subtle-color);
+      z-index: 99;
+      background: rgba(255, 255, 255, 0.7);
+      padding: 6px 12px;
+      border-radius: 12px;
+      backdrop-filter: blur(10px);
+    }
+
+    .back-to-home {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      width: 16px;
+      height: 16px;
+      background: var(--red-dot);
+      border-radius: 50%;
+      z-index: 101;
+      cursor: pointer;
+      display: none;
+    }
+
+    .back-to-home.show {
+      display: block;
+    }
+
+    /* ===== Modal 弹窗样式（Apple 风格）===== */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s, visibility 0.25s;
+    }
+
+    .modal-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 500px;
+      width: 90%;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+      transform: scale(0.95);
+      transition: transform 0.25s ease;
+    }
+
+    .modal-overlay.show .modal-content {
+      transform: scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text-color);
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 20px;
+      color: var(--subtle-color);
+      cursor: pointer;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      transition: background 0.2s;
+    }
+
+    .modal-close:hover {
+      background: var(--card-bg);
+    }
+
+    .modal-body {
+      font-size: 16px;
+      color: var(--subtle-color);
+      line-height: 1.6;
+    }
+
+    /* Section 样式 */
+    section {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 60px 24px;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    h2 {
+      font-size: 32px;
+      margin-bottom: 24px;
+      font-weight: 600;
+    }
+
+    p {
+      font-size: 18px;
+      color: var(--subtle-color);
+      margin-bottom: 16px;
+    }
+
+    /* 响应式适配 */
+    @media (max-width: 900px) {
+      .sidebar {
+        display: none;
+      }
+      .main-content {
+        margin-left: 0;
+        width: 100%;
+        max-width: 100%;
+        padding: 0 20px;
+      }
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 左侧工具栏 -->
+  <nav class="sidebar">
+    <div class="nav-item">
+      <a href="#portfolio" class="nav-link">作品集</a>
+      <ul class="dropdown-menu">
+        <li><a href="#" data-modal="Crack Vision">Crack Vision</a></li>
+        <li><a href="#" data-modal="Echo Class">Echo Class</a></li>
+        <li><a href="#" data-modal="Community Gurad">Community Gurad</a></li>
+        <li><a href="#" data-modal="CommunityGurad">CommunityGurad</a></li>
+      </ul>
+    </div>
+
+    <div class="nav-item">
+      <a href="#resume" class="nav-link">简历</a>
+      <ul class="dropdown-menu">
+        <li><a href="#" data-modal="中文简历">中文简历</a></li>
+        <li><a href="#" data-modal="Curriculum Vitae">Curriculum Vitae</a></li>
+        <li><a href="#" data-modal="Personal Statement">Personal Statement</a></li>
+      </ul>
+    </div>
+
+    <a href="#contact" class="nav-link">联系</a>
+  </nav>
+
+  <div class="back-to-home" id="backBtn"></div>
+  <div class="datetime" id="datetime"></div>
+
+  <div class="main-content">
+    <!-- 首页打字动画（已居中） -->
+    <section id="home" class="hero">
+      <div class="typing-text">Caine’s portfolio</div>
+    </section>
+
+    <!-- 作品集 -->
+    <section id="portfolio">
+      <div class="container">
+        <h2>作品集</h2>
+        <p>这里展示我的精选项目，涵盖 Web 应用、UI 设计与交互原型。</p>
+      </div>
+    </section>
+
+    <!-- 简历 -->
+    <section id="resume">
+      <div class="container">
+        <h2>简历</h2>
+        <p>我拥有 3 年前端开发经验，擅长 React、TypeScript 与响应式设计。</p>
+        <p><a href="#" style="color: var(--link-color);">📥 下载 PDF 简历</a></p>
+      </div>
+    </section>
+
+    <!-- 联系方式 -->
+    <section id="contact">
+      <div class="container">
+        <h2>联系方式</h2>
+        <p>📧 caine@example.com</p>
+        <p>
+          <a href="https://github.com/caine" target="_blank" style="color: var(--link-color); margin: 0 10px;">GitHub</a> |
+          <a href="https://linkedin.com/in/caine" target="_blank" style="color: var(--link-color); margin: 0 10px;">LinkedIn</a>
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal 弹窗 -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title" id="modalTitle">标题</div>
+        <button class="modal-close" id="modalClose">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody">
+        这是项目或文档的详细信息。
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========== 时间更新 ==========
+    function updateDateTime() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const day = String(now.getDate()).padStart(2, '0');
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+      const weekday = weekdays[now.getDay()];
+      document.getElementById('datetime').textContent = 
+        `${year}年${month}月${day}日 ${weekday} ${hours}:${minutes}`;
+    }
+    setInterval(updateDateTime, 1000);
+    updateDateTime();
+
+    // ========== 返回顶部 ==========
+    const backBtn = document.getElementById('backBtn');
+    window.addEventListener('scroll', () => {
+      backBtn.classList.toggle('show', window.scrollY > 100);
+    });
+    backBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // ========== 导航高亮 ==========
+    const sections = document.querySelectorAll('section');
+    const navLinks = document.querySelectorAll('.nav-link');
+    const highlightNav = () => {
+      let currentId = '';
+      sections.forEach(section => {
+        const sectionTop = section.offsetTop - 100;
+        if (window.scrollY >= sectionTop && window.scrollY < sectionTop + section.clientHeight) {
+          currentId = section.getAttribute('id');
+        }
+      });
+      navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === `#${currentId}`) {
+          link.classList.add('active');
+        }
+      });
+    };
+    window.addEventListener('scroll', highlightNav);
+    highlightNav();
+
+    // ========== Modal 弹窗逻辑 ==========
+    const modalOverlay = document.getElementById('modalOverlay');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBody = document.getElementById('modalBody');
+    const modalClose = document.getElementById('modalClose');
+
+    document.querySelectorAll('[data-modal]').forEach(item => {
+      item.addEventListener('click', function(e) {
+        e.preventDefault();
+        const title = this.getAttribute('data-modal');
+        modalTitle.textContent = title;
+        modalBody.innerHTML = `
+          这是 <strong>${title}</strong> 的详细介绍。<br><br>
+          此处可替换为项目截图、技术栈、GitHub 链接等。
+        `;
+        modalOverlay.classList.add('show');
+      });
+    });
+
+    modalClose.addEventListener('click', () => {
+      modalOverlay.classList.remove('show');
+    });
+
+    modalOverlay.addEventListener('click', (e) => {
+      if (e.target === modalOverlay) {
+        modalOverlay.classList.remove('show');
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modalOverlay.classList.contains('show')) {
+        modalOverlay.classList.remove('show');
+      }
+    });
+  </script>
+
+</body>
+</html>
